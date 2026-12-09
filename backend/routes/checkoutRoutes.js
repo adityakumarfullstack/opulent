@@ -3,7 +3,7 @@ import Checkout from '../models/Checkout.js';
 import Product from '../models/Product.js';
 import Cart from '../models/Cart.js';
 import Order from '../models/Order.js';
-import { protect } from '../middleware/authMiddleware.js';
+import protect from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
@@ -90,7 +90,7 @@ router.post('/:id/finalize', protect, async (req, res) => {
             // Create FINAL order based on checkout details
             const finalOrder= await Order.create({
                 user: checkout.user,
-                orderItems: checkout.orderItems,
+                orderItems: checkout.checkoutItems,
                 shippingAddress: checkout.shippingAddress,
                 paymentMethod: checkout.paymentMethod,
                 totalPrice: checkout.totalPrice,
