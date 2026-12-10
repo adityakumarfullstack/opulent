@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 
 import connectDB from "./config/db.js";
+
 import userRoutes from "./routes/userRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
@@ -11,6 +12,7 @@ import orderRoutes from "./routes/orderRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
 import subscribeRoute from "./routes/subscribeRoute.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import adminProductRoutes from "./routes/adminProductRoutes.js";
 
 const app = express();
 
@@ -39,6 +41,7 @@ app.use("/api", subscribeRoute);
 
 //ADMIN
 app.use("/api/admin/users", adminRoutes);
+app.use("/api/admin/products", adminProductRoutes);
 
 
 app.listen(port, () => {
