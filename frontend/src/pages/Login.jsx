@@ -1,16 +1,17 @@
 import { useState } from "react"
 import { Link } from "react-router-dom";
 import loginImage from '../assets/login.webp'
+import { loginUser } from "../../redux/slices/authSlice";
+import { useDispatch } from "react-redux";
 
 const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const dispatch = useDispatch();
 
     const handleLogin = (e) => {
         e.preventDefault();
-        // Handle login logic here
-        console.log('Email:', email);
-        console.log('Password:', password);
+        dispatch(loginUser({ email, password }))
     }
     return (
         <section className="login-page">
