@@ -1,6 +1,12 @@
 import { Link } from "react-router-dom"
 
-const ProductGrid = ({ products, sectionTitle, width }) => {
+const ProductGrid = ({ products, sectionTitle, width, loading, error }) => {
+    if (loading) {
+        return <p className="text-center">Loading...</p>
+    }
+    if (error) {
+        return <p className="text-center">Error:{error}</p>
+    }
     return (
         <section className="product-grid-section py-10">
             <div className={`${width ? `px-3 ${width} mx-auto` : 'container'}`}>
