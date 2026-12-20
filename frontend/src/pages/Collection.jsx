@@ -3,11 +3,23 @@ import { FaFilter } from "react-icons/fa"
 import FilterSidebar from "../components/Products/FilterSidebar"
 import SortOptions from "../components/Products/SortOptions"
 import ProductGrid from "../components/Products/ProductGrid"
+import { useParams, useSearchParams } from "react-router-dom"
+import { useDispatch, useSelector } from "react-redux"
+import { fetchProductsByFilters } from "../../redux/slices/productSlice"
 
 const Collection = () => {
-    const [products, setProducts] = useState([])
+    const { collection } = useParams();
+    const [searchParams] = useSearchParams();
+    const dispatch = useDispatch();
+    const { products, loading, error } = useSelector((state) => state.products);
+    const queryParams = Object.fromEntries([...searchParams]);
+
     const sidebarRef = useRef(null)
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+
+    useEffect(() => {
+        dispatch(fetchProductsByFilters({ collection, ...queryParams }))
+    }, [dispatch, collection, queryParams]);
 
     const toggleSidebar = () => {
         setIsSidebarOpen(prev => !prev);
@@ -29,61 +41,7 @@ const Collection = () => {
         };
     }, []);
 
-    useEffect(() => {
-        setTimeout(() => {
-            const fetchedProducts = [
-                {
-                    _id: 1,
-                    name: "Stylish Product 1",
-                    price: 100,
-                    originalPrice: 150,
-                    images: [
-                        {
-                            url: "https://picsum.photos/500?random=4",
-                            alt: "Product thumb 1"
-                        },
-                    ]
-                },
-                {
-                    _id: 2,
-                    name: "Stylish Product 2",
-                    price: 120,
-                    originalPrice: 150,
-                    images: [
-                        {
-                            url: "https://picsum.photos/500?random=5",
-                            alt: "Product thumb 2"
-                        },
-                    ]
-                },
-                {
-                    _id: 3,
-                    name: "Stylish Product 3",
-                    price: 120,
-                    originalPrice: 150,
-                    images: [
-                        {
-                            url: "https://picsum.photos/500?random=6",
-                            alt: "Product thumb 3"
-                        },
-                    ]
-                },
-                {
-                    _id: 4,
-                    name: "Stylish Product 4",
-                    price: 120,
-                    originalPrice: 150,
-                    images: [
-                        {
-                            url: "https://picsum.photos/500?random=7",
-                            alt: "Product thumb 4"
-                        },
-                    ]
-                },
-            ];
-            setProducts(fetchedProducts)
-        }, 1000);
-    }, [])
+
 
     return (
         <section className="collection-page py-10 lg:py-16">
@@ -106,7 +64,7 @@ const Collection = () => {
                                 <SortOptions />
                             </div>
                         </div>
-                        <ProductGrid products={products} />
+                        <ProductGrid products={products} loading={loading} error={error} />
                     </div>
                 </div>
             </div>

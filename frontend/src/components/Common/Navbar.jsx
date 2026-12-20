@@ -33,10 +33,10 @@ const Navbar = () => {
 
                     {/* Navigation Menu */}
                     <div className="nav-menu hidden md:flex gap-4">
-                        <Link to="/collections/all" className="text-gray-700 hover:text-black text-sm font-medium uppercase">Men</Link>
-                        <Link to="#" className="text-gray-700 hover:text-black text-sm font-medium uppercase">Women</Link>
-                        <Link to="#" className="text-gray-700 hover:text-black text-sm font-medium uppercase">Top Wear</Link>
-                        <Link to="#" className="text-gray-700 hover:text-black text-sm font-medium uppercase">Bottom Wear</Link>
+                        <Link to="/collections/all?gender=Men" className="text-gray-700 hover:text-black text-sm font-medium uppercase">Men</Link>
+                        <Link to="/collections/all?gender=Women" className="text-gray-700 hover:text-black text-sm font-medium uppercase">Women</Link>
+                        <Link to="/collections/all?category=Top Wear" className="text-gray-700 hover:text-black text-sm font-medium uppercase">Top Wear</Link>
+                        <Link to="/collections/all?category=Bottom Wear" className="text-gray-700 hover:text-black text-sm font-medium uppercase">Bottom Wear</Link>
                     </div>
 
                     {/* Nav Actions */}
@@ -66,10 +66,10 @@ const Navbar = () => {
                 <div className="mobile-nav-menu p-4">
                     <h3 className="text-xl font-semibold mb-4">Menu</h3>
                     <nav className="flex flex-col gap-4">
-                        <Link to="#" onClick={handleNavDrawerToggle} className="text-gray-700 hover:text-black text-sm font-medium uppercase">Men</Link>
-                        <Link to="#" onClick={handleNavDrawerToggle} className="text-gray-700 hover:text-black text-sm font-medium uppercase">Women</Link>
-                        <Link to="#" onClick={handleNavDrawerToggle} className="text-gray-700 hover:text-black text-sm font-medium uppercase">Top Wear</Link>
-                        <Link to="#" onClick={handleNavDrawerToggle} className="text-gray-700 hover:text-black text-sm font-medium uppercase">Bottom Wear</Link>
+                        <Link to="/collections/all?gender=Men" onClick={handleNavDrawerToggle} className="text-gray-700 hover:text-black text-sm font-medium uppercase">Men</Link>
+                        <Link to="/collections/all?gender=Women" onClick={handleNavDrawerToggle} className="text-gray-700 hover:text-black text-sm font-medium uppercase">Women</Link>
+                        <Link to="/collections/all?category=Top Wear" onClick={handleNavDrawerToggle} className="text-gray-700 hover:text-black text-sm font-medium uppercase">Top Wear</Link>
+                        <Link to="/collections/all?category=Bottom Wear" onClick={handleNavDrawerToggle} className="text-gray-700 hover:text-black text-sm font-medium uppercase">Bottom Wear</Link>
                     </nav>
                 </div>
             </div>
