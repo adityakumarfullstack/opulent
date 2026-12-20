@@ -18,8 +18,8 @@ const Collection = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
     useEffect(() => {
-        dispatch(fetchProductsByFilters({ collection, ...queryParams }))
-    }, [dispatch, collection, queryParams]);
+        dispatch(fetchProductsByFilters({ collection, ...queryParams }));
+    }, [dispatch, collection, searchParams.toString()]);
 
     const toggleSidebar = () => {
         setIsSidebarOpen(prev => !prev);
@@ -55,7 +55,11 @@ const Collection = () => {
 
                     {/* Product List */}
                     <div className="product-list flex-1 p-4">
-                        <h2 className="text-2xl font-bold mb-4 text-center lg:text-left">All Collection</h2>
+                        <h2 className="text-2xl font-bold mb-4 text-center lg:text-left">
+                            {queryParams.gender
+                                ? `${queryParams.gender}'s Collection`
+                                : queryParams.category || 'All Collection'}
+                        </h2>
                         <div className="collection-actions flex items-center justify-between lg:justify-end">
                             <div className="btn-parent lg:hidden">
                                 <button type="button" onClick={(event) => { event.stopPropagation(); toggleSidebar(); }} className="flex-center gap-2 border border-gray-300 px-4 py-2 text-sm"><FaFilter /> Filter</button>

@@ -14,7 +14,7 @@ const Footer = () => {
                         <h3 className="text-lg text-gray-800 font-semibold mb-3">Newsletter</h3>
                         <p className="text-gray-600 mb-3">Be the first to hear about our new products, special offers, and more.</p>
                         <p className="text-gray-600 text-sm font-medium mb-5">Sign up and get 10% off your first purchase</p>
-                        <form class='flex'>
+                        <form className='flex'>
                             <input type="email" placeholder="Enter your email" className="text-sm border border-gray-400 px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-gray-500 transition rounded-l-md border-r-none" />
                             <button type="submit" className="flex-0 bg-black text-white py-2 px-6 w-full rounded-r-md hover:bg-gray-800 transition">Subscribe</button>
                         </form>

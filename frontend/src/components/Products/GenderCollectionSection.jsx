@@ -14,7 +14,7 @@ const GenderCollectionSection = () => {
                         </div>
                         <div className="content absolute bottom-5 left-5 md:bottom-7 md:left-7 bg-white flex flex-col justify-center p-4">
                             <h2 className="text-xl lg:text-2xl font-bold text-gray-900 uppercase">Men's Collection</h2>
-                            <Link to="/collection/all?gender=Men" className="text-gray-900 underline">Shop Now</Link>
+                            <Link to="/collections/all?gender=Men" className="text-gray-900 underline">Shop Now</Link>
                         </div>
                     </div>
                 </div>
@@ -26,7 +26,7 @@ const GenderCollectionSection = () => {
                         </div>
                         <div className="content absolute bottom-5 left-5 md:bottom-7 md:left-7 bg-white flex flex-col justify-center p-4">
                             <h2 className="text-xl lg:text-2xl font-bold text-gray-900 uppercase">Women's Collection</h2>
-                            <Link to="/collection/all?gender=Women" className="text-gray-900 underline">Shop Now</Link>
+                            <Link to="/collections/all?gender=Women" className="text-gray-900 underline">Shop Now</Link>
                         </div>
                     </div>
                 </div>

@@ -14,7 +14,7 @@ const FeaturedCollection = () => {
                         <p className="text-lg text-gray-600 mb-5">
                             Discover high-quality, comfortable apparel that effortlessly blends your fashion an function. Designed to make you look and feel great every day.
                         </p>
-                        <Link to="/collection/all" className="inline-block bg-black text-white px-6 py-3 rounded-lg text-lg hover:shadow-lg transition ease-in duration-200">Shop Now</Link>
+                        <Link to="/collections/all" className="inline-block bg-black text-white px-6 py-3 rounded-lg text-lg hover:shadow-lg transition ease-in duration-200">Shop Now</Link>
                     </div>
                     <div className="featured-collection-right lg:w-1/2">
                         <div className="featured-image rounded-xl overflow-hidden">

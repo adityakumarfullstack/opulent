@@ -9,9 +9,9 @@ const router = express.Router();
 // @access Private/Admin
 router.post('/', protect, admin, async (req, res) => {
     try {
-        const { name, description, price, discountPrice, countInStock, sku, category, brand, sizes, colors, collections, material, gender, images, isFeatured, isPublished, tags, dimentions, weight } = req.body;
+        const { name, description, price, discountPrice, countInStock, sku, category, brand, size, color, collections, material, gender, images, isFeatured, isPublished, tags, dimentions, weight } = req.body;
         
-        const product = new Product({ name, description, price, discountPrice, countInStock, sku, category, brand, sizes, colors, collections, material, gender, images, isFeatured, isPublished, tags, dimentions, weight, user: req.user._id }); // user: req.user._id Refer to the admin user who created the product
+        const product = new Product({ name, description, price, discountPrice, countInStock, sku, category, brand, size, color, collections, material, gender, images, isFeatured, isPublished, tags, dimentions, weight, user: req.user._id }); // user: req.user._id Refer to the admin user who created the product
         
         const createdProduct = await product.save();
         res.status(201).json(createdProduct);
@@ -26,7 +26,7 @@ router.post('/', protect, admin, async (req, res) => {
 // @access Private/Admin
 router.put('/:id', protect, admin, async (req, res) => {
     try {
-        const { name, description, price, discountPrice, countInStock, sku, category, brand, sizes, colors, collections, material, gender, images, isFeatured, isPublished, tags, dimentions, weight } = req.body;
+        const { name, description, price, discountPrice, countInStock, sku, category, brand, size, color, collections, material, gender, images, isFeatured, isPublished, tags, dimentions, weight } = req.body;
 
         // Find the product by ID
         const product = await Product.findById(req.params.id);
@@ -41,8 +41,8 @@ router.put('/:id', protect, admin, async (req, res) => {
             product.sku = sku || product.sku;
             product.category = category || product.category;
             product.brand = brand || product.brand;
-            product.sizes = sizes || product.sizes;
-            product.colors = colors || product.colors;
+            product.size = size || product.size;
+            product.color = color || product.color;
             product.collections = collections || product.collections;
             product.material = material || product.material;
             product.gender = gender || product.gender;
@@ -88,7 +88,7 @@ router.delete('/:id', protect, admin, async (req, res) => {
 // @access Public
 router.get('/', async (req, res) => {
     try {
-        const { collection, category, brand, sizes, colors, material, gender, minPrice, maxPrice, search, limit, sortBy } = req.query;
+        const { collection, category, brand, size, color, material, gender, minPrice, maxPrice, search, limit, sortBy } = req.query;
 
         const query = {};
 
@@ -109,12 +109,12 @@ router.get('/', async (req, res) => {
             query.brand = {$in: brand.split(',')};
         }
 
-        if (sizes) {
-            query.sizes = {$in: sizes.split(',')};
+        if (size) {
+            query.size = {$in: size.split(',')};
         }
 
-        if (colors) {
-            query.colors = {$in: [colors]};
+        if (color) {
+            query.color = {$in: [color]};
         }
 
         if (gender) {
@@ -132,9 +132,22 @@ router.get('/', async (req, res) => {
         }
 
         if (search) {
+            const searchRegex = new RegExp(
+                search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+                'i'
+            );
+
             query.$or = [
-                { name: { $regex: search, $options: 'i' } },
-                { description: { $regex: search, $options: 'i' } },
+                { name: searchRegex },
+                { description: searchRegex },
+                { category: searchRegex },
+                { material: searchRegex },
+                { colors: searchRegex },
+                { sizes: searchRegex },
+                { brand: searchRegex },
+                { collections: searchRegex },
+                { tags: searchRegex },
+                { gender: searchRegex },
             ];
         }
 

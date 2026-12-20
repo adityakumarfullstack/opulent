@@ -76,7 +76,7 @@ const adminProductSlice = createSlice({
                 state.products[productIndex]=action.payload
             }
         })
-        .addCase(createProduct.fulfilled, (state, action) => {
+        .addCase(deleteProduct.fulfilled, (state, action) => {
              state.products = state.products.filter((product) => product._id !== action.payload);
         })
     },
