@@ -9,12 +9,12 @@ const CartDrawer = ({ drawerOpen, handleDrawerToggle }) => {
     const { user, guestId } = useSelector((state) => state.auth);
     const { cart } = useSelector((state) => state.cart);
     const userId = user ? user._id : null;
+    const cartItems = cart?.cartItems ?? [];
 
     const handleCheckout = () => {
         handleDrawerToggle();
         if (!user) {
             navigate('/login?redirect=checkout');
-
         } else {
             navigate('/checkout');
         }
@@ -29,11 +29,13 @@ const CartDrawer = ({ drawerOpen, handleDrawerToggle }) => {
             {/* Cart Contents with scrollable area */}
             <div className="cart-drawer-contents p-4 flex-1 overflow-y-auto">
                 <h3 className="text-xl font-semibold mb-4">Your Cart</h3>
-                {cart && cart?.products?.length > 0 ? (<CartContents />) : <p>Your Cart is empty</p>}
+                {cartItems.length > 0 ? (
+                    <CartContents cart={cart} userId={userId} guestId={guestId} />
+                ) : <p>Your Cart is empty</p>}
             </div>
 
             <div className="cart-footer fixed bottom-0 p-4 bg-white w-full">
-                {cart && cart?.products?.length > 0 && (<>
+                {cartItems.length > 0 && (<>
                     <button type="button" className="w-full bg-black text-white py-3 px-6 rounded-lg font-semibold transition duration-200 hover:bg-black/90" onClick={handleCheckout}>Checkout</button>
                     <p className="text-sm text-center text-gray-600 mt-2">Shipping,taxes and discount codes calculated at checkout</p>
                 </>)}

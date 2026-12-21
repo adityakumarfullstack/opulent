@@ -1,41 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"
+import { useDispatch, useSelector } from "react-redux"
+import { createCheckout } from "../../redux/slices/checkoutSlice";
+import axios from "axios";
 
-const cart = {
-    products: [
-        {
-            productId: 1,
-            name: "Product 1",
-            size: "M",
-            color: "Blue",
-            quantity: 2,
-            price: 100,
-            image: "https://picsum.photos/200?random=1",
-        },
-        {
-            productId: 2,
-            name: "Product 2",
-            size: "L",
-            color: "Red",
-            quantity: 1,
-            price: 200,
-            image: "https://picsum.photos/200?random=2",
-        },
-        {
-            productId: 3,
-            name: "Product 3",
-            size: "S",
-            color: "Green",
-            quantity: 3,
-            price: 300,
-            image: "https://picsum.photos/200?random=3",
-        },
-    ],
-    totalPrice: 600
-}
 
 const Checkout = () => {
     const navigate = useNavigate();
+    const dispatch = useDispatch();
+    const { cart, loading, error } = useSelector((state) => state.cart);
+    const { user } = useSelector((state) => state.auth);
+
+    const [checkoutId, setCheckoutId] = useState(null);
     const [shippingAddress, setShippingAddress] = useState({
         firstName: "",
         lastName: "",
@@ -45,13 +21,77 @@ const Checkout = () => {
         country: "",
         phone: "",
     });
-    const [checkoutId, setCheckoutId] = useState(null);
+
+    //Ensure cart is loaded before proceeding
+    useEffect(() => {
+        if (!cart || !cart.cartItems || !cart.cartItems.length === 0) {
+            navigate("/");
+        }
+    }, [cart, navigate]);
 
     const handleCreateCheckout = (e) => {
         e.preventDefault();
         // Handle checkout creation logic here
-        setCheckoutId("checkout123");
+        if (cart && cart.cartItems.length > 0) {
+            const res = dispatch(createCheckout({
+                checkoutItems: cart.cartItems,
+                shippingAddress,
+                paymentMethod: "Razorpay",
+                totalPrice: cart.totalPrice,
+            }))
+            if (res.payload && res.payload._id) {
+                setCheckoutId(res.payload._id); //Set checkout ID if checkout was successful
+            }
+        }
     }
+
+    const handlePaymentSuccess = async (details) => {
+        // console.log("Payment successfull", details);
+        try {
+            const response = await axios.put(`${import.meta.env.VITE_BACKEND_URL}/apip/checkout/pay`, { paymentStatus: "paid", paymentDetails: details }, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("userToken")}`
+                },
+            })
+            if (response.status === 200) {
+                await handleCreateCheckout(checkoutId);// Finalize checkout if payment is successfull
+            } else {
+                console.error(error);
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    const handleFinalizeCheckout = async (checkoutId) => {
+        try {
+            const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/apip/checkout/${checkoutId}/finalize`, {}, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("userToken")}`
+                },
+            })
+            if (response.status === 200) {
+                navigate("/order-confirmation");
+            } else {
+                console.error(error);
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    if (loading) {
+        return <p className="text-center">Loading cart...</p>
+    }
+
+    if (error) {
+        return <p className="text-center">Error: {error}</p>
+    }
+
+    if (!cart || !cart.cartItems || !cart.cartItems.length === 0) {
+        return <p className="text-center">Your cart is empty.</p>
+    }
+
     return (
         <section className="checkout-page py-10 lg:py-16">
             <div className="container">
@@ -63,7 +103,7 @@ const Checkout = () => {
                             <h3 className="text-lg font-semibold mb-3">Contact Information</h3>
                             <div className="form-group mb-4">
                                 <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                                <input type="email" id="email" className="form-input" value='admin@example.com' disabled />
+                                <input type="email" id="email" className="form-input" value={user ? user.email : ""} disabled />
                             </div>
                             <h3 className="text-lg font-semibold mb-3">Shipping Address</h3>
                             <div className="grid grid-cols-2 space-x-3">

@@ -19,7 +19,7 @@ const initialState = {
 // Async Thunk for User Login
 export const loginUser = createAsyncThunk("auth/loginUser", async (userData, { rejectWithValue }) => {
     try {
-        const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/users/login`, userData)
+        const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/user/login`, userData)
         localStorage.setItem("userInfo", JSON.stringify(response.data.user));
         localStorage.setItem("userToken", response.data.token);
 
@@ -32,7 +32,7 @@ export const loginUser = createAsyncThunk("auth/loginUser", async (userData, { r
 // Async Thunk for User Registration
 export const registerUser = createAsyncThunk("auth/registerUser", async (userData, { rejectWithValue }) => {
     try {
-        const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/users/register`, userData)
+        const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/user/register`, userData)
         localStorage.setItem("userInfo", JSON.stringify(response.data.user));
         localStorage.setItem("userToken", response.data.token);
 
@@ -67,11 +67,12 @@ const authSlice = createSlice({
         })
         .addCase(loginUser.fulfilled, (state, action) => {
             state.loading = false;
-            state.error = action.payload;
+            state.user = action.payload;
+            state.error = null;
         })
         .addCase(loginUser.rejected, (state, action) => {
             state.loading = false;
-            state.error = action.payload.message;
+            state.error = action.payload?.message || "Login failed";
         })
         .addCase(registerUser.pending, (state) => {
             state.loading = true;
@@ -79,11 +80,12 @@ const authSlice = createSlice({
         })
         .addCase(registerUser.fulfilled, (state, action) => {
             state.loading = false;
-            state.error = action.payload;
+            state.user = action.payload;
+            state.error = null;
         })
         .addCase(registerUser.rejected, (state, action) => {
             state.loading = false;
-            state.error = action.payload.message;
+            state.error = action.payload?.message || "Registration failed";
         })
     }
 })

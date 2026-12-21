@@ -1,14 +1,37 @@
-import { useState } from "react"
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react"
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import registerImage from '../assets/register.webp'
 import { registerUser } from "../../redux/slices/authSlice";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { mergeCart } from "../../redux/slices/cartSlice";
 
 const Register = () => {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+
     const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const { user, guestId } = useSelector((state) => state.auth);
+    const { cart } = useSelector((state) => state.cart);
+
+    // Get redirect parameter and check if it's checkout or something else
+    const redirect = new URLSearchParams(location.search).get("redirect") || "/";
+    const isCheckoutRedirect = redirect.includes("checkout");
+
+    useEffect(() => {
+        if (user) {
+            if (cart?.products.length > 0 && guestId) {
+                dispatch(mergeCart({ guestId, user })).then(() => {
+                    navigate(isCheckoutRedirect ? "/checkout" : '/');
+                })
+            }
+        } else {
+            return;
+        }
+    }, [user, guestId, cart, navigate, isCheckoutRedirect, dispatch]);
 
     const handleRegister = (e) => {
         e.preventDefault();
@@ -41,7 +64,7 @@ const Register = () => {
                             <button type="submit" className="btn-black">Sign Up</button>
                         </form>
                         <div className="left-bottom text-center">
-                            <p className="text-sm text-gray-600 mt-4">Already have an account? <Link to="/login" className="text-black font-medium hover:underline">Sign in</Link></p>
+                            <p className="text-sm text-gray-600 mt-4">Already have an account? <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="text-black font-medium hover:underline">Sign in</Link></p>
                         </div>
                     </div>
                 </div>

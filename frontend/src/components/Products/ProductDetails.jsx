@@ -8,7 +8,7 @@ import { addToCart } from "../../../redux/slices/cartSlice"
 
 const ProductDetails = ({ sectionTitle, productId }) => {
     const { id } = useParams();
-    const dispatch = useDispatch;
+    const dispatch = useDispatch();
     const { selectedProduct, loading, error, similarProducts } = useSelector((state) => state.products);
     const { user, guestId } = useSelector((state) => state.auth);
     const [mainImage, setMainImage] = useState('')
@@ -38,7 +38,7 @@ const ProductDetails = ({ sectionTitle, productId }) => {
         }
     }
 
-    const handleAddToCart = () => {
+    const handleAddToCart = async () => {
         if (!selectedColor || !selectedSize) {
             toast.error("Please select a color and size before adding to cart.", {
                 duration: 2000,
@@ -46,14 +46,22 @@ const ProductDetails = ({ sectionTitle, productId }) => {
             return;
         }
         setIsButtonDisabled(true);
+        try {
+            await dispatch(addToCart({
+                productId: productFetchId,
+                quantity,
+                size: selectedSize,
+                color: selectedColor,
+                guestId: user ? undefined : guestId,
+                userId: user?._id,
+            })).unwrap();
 
-        dispatch(
-            addToCart({ productId: productFetchId, quantity, size: selectedSize, color: selectedColor, guestId, userId: user?._id })
-        ).then(() => {
-            toast.success("Product added to cart!", { duration: 1000, })
-        }).finally(() => {
+            toast.success("Product added to cart!", { duration: 1000 });
+        } catch (error) {
+            toast.error(error?.message || "Unable to add product to cart.", { duration: 2500 });
+        } finally {
             setIsButtonDisabled(false);
-        })
+        }
     }
 
     useEffect(() => {

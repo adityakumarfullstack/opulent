@@ -14,7 +14,7 @@ const Navbar = () => {
     const [navDrawerOpen, setNavDrawerOpen] = useState(false)
     const { cart } = useSelector((state) => state.cart)
 
-    const cartItemCount = cart?.products?.reduce((total, product) => total + product.quantity, 0) || 0;
+    const cartItemCount = cart?.cartItems?.reduce((total, product) => total + product.quantity, 0) || 0;
 
     const handleDrawerToggle = () => {
         setDrawerOpen(!drawerOpen)

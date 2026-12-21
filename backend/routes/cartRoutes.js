@@ -1,19 +1,15 @@
 import express from 'express';
 import Cart from '../models/Cart.js';
 import Product from '../models/Product.js';
-import { get } from 'mongoose';
+import protect from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
 // Helper function to get the cart for a guest or a logged-in user
 const getCart = async (guestId, userId) => {
-    if (guestId) {
-        let cart = await Cart.findOne({ guestId });
-        return cart;
-    } else if (userId) {
-        let cart = await Cart.findOne({ user: userId });
-        return cart;
-    }
+    // Prefer the authenticated user's cart when both IDs are present.
+    if (userId) return Cart.findOne({ user: userId });
+    if (guestId) return Cart.findOne({ guestId });
     return null;
 };
 
@@ -22,7 +18,13 @@ const getCart = async (guestId, userId) => {
 // @access Public
 router.post('/', async (req, res) => {
     try {
-        const { productId, size, color, quantity, guestId,  userId } = req.body;
+        const { productId, size, color, quantity, guestId, userId } = req.body;
+        if (!userId && !guestId) {
+            return res.status(400).json({ message: 'A guestId or userId is required' });
+        }
+        if (!Number.isInteger(quantity) || quantity < 1) {
+            return res.status(400).json({ message: 'Quantity must be a positive integer' });
+        }
         const product = await Product.findById(productId);
         if (!product) {
             return res.status(404).json({ message: 'Product not found' });
@@ -37,17 +39,16 @@ router.post('/', async (req, res) => {
             if (productIndex !== -1) {
                 cart.cartItems[productIndex].quantity += quantity;
             } else {
-                cart.cartItems.push({ productId, name: product.name, image: product.images, price: product.price, size, color, quantity });
+                cart.cartItems.push({ productId, name: product.name, image: product.images?.[0]?.url, price: product.price, size, color, quantity });
             }
-            cart.totalPrice += product.price * quantity;
-            // cart.totalPrice = cart.cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
+            cart.totalPrice = cart.cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
             await cart.save();
             return res.status(200).json(cart);
         } else {
             // If the cart doesn't exist, create a new one
             const newCart = await Cart.create({
-                user: userId? userId: null,
-                guestId: guestId ? guestId : "guest_" + new Date().getTime(),
+                user: userId || null,
+                guestId: userId ? null : (guestId || "guest_" + new Date().getTime()),
                 cartItems: [{ productId, name: product.name, image: product.images[0].url, price: product.price, size, color, quantity }],
                 totalPrice: product.price * quantity
             })
@@ -71,15 +72,14 @@ router.put('/', async (req, res) => {
         }
         const productIndex = cart.cartItems.findIndex(item => item.productId.toString() === productId && item.size === size && item.color === color);
         if (productIndex > -1) {
-            // Update the quantity of the product in the cart
             if (quantity > 0) {
                 cart.cartItems[productIndex].quantity = quantity;
-                cart.totalPrice = cart.cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
-                await cart.save();
-                return res.status(200).json(cart);
             } else {
                 cart.cartItems.splice(productIndex, 1);
             }
+            cart.totalPrice = cart.cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
+            await cart.save();
+            return res.status(200).json(cart);
         } else {
             return res.status(404).json({ message: 'Product not found in cart' });
         }
@@ -132,64 +132,56 @@ router.get('/', async (req, res) => {
 })
 
 // @route POST /api/cart/merge
-// @desc Merge the cart of a guest user into the cart of logged-in user
-// @access Public
-router.post('/merge', async (req, res) => {
+// @desc Merge a guest cart into the authenticated user's cart
+// @access Private
+router.post('/merge', protect, async (req, res) => {
     try {
         const { guestId } = req.body;
+        if (!guestId) {
+            return res.status(400).json({ message: 'guestId is required' });
+        }
+
         const guestCart = await Cart.findOne({ guestId });
         const userCart = await Cart.findOne({ user: req.user._id });
-        if (guestCart) {
-            if (guestCart.cartItems.length === 0) {
-                return res.status(400).json({ message: 'Guest cart is empty' });
-            }
 
-            if (userCart) {
-                //Merge the guest cart into the user cart
-                guestCart.cartItems.forEach(item => {
-                    const productIndex = userCart.cartItems.findIndex(userItem => userItem.productId.toString() === item.productId.toString() && userItem.size === item.size && userItem.color === item.color);
-
-                    if (productIndex > -1) {
-                        // If the product already exists in the user cart, update the quantity of the product in the cart
-                        userCart.cartItems[productIndex].quantity += item.quantity;
-                    } else {
-                        // Otherwise, add the guest item to the user cart
-                        userCart.cartItems.push(item);
-                    }
-
-                });
-                userCart.totalPrice = userCart.cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
-                await userCart.save();
-
-                // Delete the guest cart after merging
-                try {
-                    await Cart.deleteOne({ guestId });
-                } catch (error) {
-                    console.error(error);
-                    res.status(500).json({ message: 'Error deleting guest cart' });
-                }
-
-               res.status(200).json(userCart);
-            } else {
-                // If the user has no existing cart, assign the guest cart to the user
-                guestCart.user = req.user._id;
-                guestCart.guestId = undefined;
-                await guestCart.save();
-               res.status(200).json(guestCart);
-            }
-        } else {
-            if (userCart) {
-                // Guest cart has been merged into the user cart, return the user cart
-                return res.status(200).json(userCart);
-            } else {
-                return res.status(404).json({ message: 'Guest cart not found' });
-            }
+        if (!guestCart) {
+            if (userCart) return res.status(200).json(userCart);
+            return res.status(404).json({ message: 'Guest cart not found' });
         }
-    
+
+        if (!userCart) {
+            guestCart.user = req.user._id;
+            guestCart.guestId = null;
+            await guestCart.save();
+            return res.status(200).json(guestCart);
+        }
+
+        guestCart.cartItems.forEach((item) => {
+            const existingIndex = userCart.cartItems.findIndex((userItem) =>
+                userItem.productId.toString() === item.productId.toString() &&
+                userItem.size === item.size &&
+                userItem.color === item.color
+            );
+
+            if (existingIndex > -1) {
+                userCart.cartItems[existingIndex].quantity += item.quantity;
+            } else {
+                userCart.cartItems.push(item);
+            }
+        });
+
+        userCart.totalPrice = userCart.cartItems.reduce(
+            (total, item) => total + item.price * item.quantity,
+            0
+        );
+
+        await userCart.save();
+        await Cart.deleteOne({ _id: guestCart._id });
+        return res.status(200).json(userCart);
     } catch (error) {
         console.error(error);
-        res.status(500).json({ message: 'Server error' });
+        return res.status(500).json({ message: 'Server error' });
     }
-})
+});
 
 export default router;
